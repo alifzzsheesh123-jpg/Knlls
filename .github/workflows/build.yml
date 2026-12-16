@@ -20,6 +20,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Kalau project masih berupa .zip di repo, ekstrak otomatis
+      - name: Extract zip if needed
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)" ]; then
+            z=$(find . -maxdepth 2 -iname '*.zip' -not -path './.git/*' | head -n 1)
+            if [ -n "$z" ]; then
+              echo "Mengekstrak: $z"
+              unzip -q -o "$z" -d extracted
+            fi
+          fi
+
+      # Cari folder project (yang berisi settings.gradle.kts), di root atau subfolder
       - name: Find project folder
         id: proj
         run: |
